@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "package": "dev.nebula.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+    "ClientPlayerEntityMixin",
+    "MinecraftClientAccessorMixin",
+    "PlayerEntityMixin",
+    "ClientPlayNetworkHandlerMixin",
+    "ClientCommonNetworkHandlerMixin",
+    "ClientCommonNetworkHandlerAccessorMixin",
+    "ClientConnectionMixin",
+    "FogRendererMixin",
+    "GameOptionsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

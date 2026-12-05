@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "nebula",
+  "version": "${version}",
+  "name": "Nebula Client",
+  "description": "Kern-Logik eines Minecraft-Cheat-Clients (1.21.11, Fabric). Interaktion ausschliesslich ueber Commands und Chat-Ausgabe, keine eigene UI.",
+  "authors": [
+    "louduevel"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.nebula.NebulaClient"
+    ]
+  },
+  "mixins": [
+    "nebula.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
