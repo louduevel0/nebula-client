@@ -1,7 +1,7 @@
 package dev.nebula.module;
 
 /**
- * Kategorien fuer Module (rein informativ, fuer die Chat-Liste).
+ * Kategorien fuer Modul-Browser und Chat-Liste.
  */
 public enum Category {
     COMBAT("Combat"),
