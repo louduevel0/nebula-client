@@ -6,6 +6,7 @@ import com.mojang.brigadier.context.CommandContext;
 import dev.nebula.core.NebulaCore;
 import dev.nebula.module.Module;
 import dev.nebula.setting.Setting;
+import dev.nebula.ui.NebulaUi;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
@@ -27,8 +28,7 @@ import java.util.Locale;
  * Chat-Nachrichten mit {@code .}-Praefix (gebuetelt via {@code .toggle},
  * {@code .set}, {@code .bind}, {@code .list}, {@code .save}, {@code .help}).</p>
  *
- * <p>Keine eigene UI: alle Antworten gehen als gebuendelte Chat-Nachrichten
- * heraus.</p>
+ * <p>Antworten gehen gebuendelt in den Chat; {@code /nebula ui} oeffnet den Modul-Browser.</p>
  */
 public class ClientCommandManager {
     public static final String COMMAND_NAME = "nebula";
@@ -46,6 +46,11 @@ public class ClientCommandManager {
     public void registerDispatcher(CommandDispatcher<FabricClientCommandSource> dispatcher) {
         dispatcher.register(literal(COMMAND_NAME)
                 .executes(ctx -> reply(ctx, ChatOutput.moduleListLines(core.moduleManager())))
+                .then(literal("ui").executes(ctx -> {
+                    MinecraftClient client = ctx.getSource().getClient();
+                    client.send(() -> NebulaUi.open(client, null));
+                    return 1;
+                }))
                 .then(literal("list")
                         .executes(ctx -> reply(ctx, ChatOutput.moduleListLines(core.moduleManager()))))
                 .then(literal("toggle")
@@ -100,6 +105,10 @@ public class ClientCommandManager {
         MinecraftClient client = MinecraftClient.getInstance();
         List<Text> lines = new ArrayList<>();
         switch (sub) {
+            case "ui" -> {
+                client.send(() -> NebulaUi.open(client, null));
+                return true;
+            }
             case "list", "module", "modules" -> lines.addAll(ChatOutput.moduleListLines(core.moduleManager()));
             case "toggle" -> {
                 if (parts.length < 2) {
@@ -191,14 +200,20 @@ public class ClientCommandManager {
             return List.of(ChatOutput.error("Module " + module.getName() + " has no keybind"));
         }
         String normalized = keyName.trim().toLowerCase(Locale.ROOT);
-        InputUtil.Key key = InputUtil.fromTranslationKey("key.keyboard." + normalized);
-        if (key == null || key.equals(InputUtil.UNKNOWN_KEY)) {
-            key = InputUtil.fromTranslationKey("key.mouse." + normalized);
+        InputUtil.Key key;
+        try {
+            key = InputUtil.fromTranslationKey("key." + (normalized.startsWith("mouse.")
+                    ? normalized : "keyboard." + normalized));
+        } catch (IllegalArgumentException exception) {
+            return List.of(ChatOutput.error("Unknown key: " + keyName + " (z. B. 'g', 'f' oder 'mouse.left')"));
         }
-        if (key == null || key.equals(InputUtil.UNKNOWN_KEY)) {
+        if (key.equals(InputUtil.UNKNOWN_KEY)) {
             return List.of(ChatOutput.error("Unknown key: " + keyName + " (z. B. 'g', 'f' oder 'mouse.left')"));
         }
         module.getKeyBinding().setBoundKey(key);
+        net.minecraft.client.option.KeyBinding.updateKeysByCode();
+        MinecraftClient.getInstance().options.write();
+        core.configManager().save(core.moduleManager());
         return List.of(Text.literal("Bound ").formatted(Formatting.GRAY)
                 .append(Text.literal(module.getName()).formatted(Formatting.YELLOW))
                 .append(Text.literal(" to ").formatted(Formatting.GRAY))

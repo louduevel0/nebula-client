@@ -1,8 +1,8 @@
 # Nebula Client
 
-Kern-Logik eines Minecraft-Cheat-Clients für **Minecraft 1.21.11 (Fabric)** —
-bewusst **ohne eigene UI**: Die Interaktion erfolgt ausschließlich über Commands
-(``/nebula`` bzw. Chat-Kommandos mit ``.``-Präfix) und gebündelte Chat-Ausgabe.
+Minecraft-Client für **Minecraft 1.21.11 (Fabric)** mit einer nativen,
+vergrößerbaren Oberfläche für Module, Einstellungen und Tastenbelegungen.
+Chat-Commands (``/nebula`` und ``.``-Präfix) stehen zusätzlich zur Verfügung.
 
 ## Versionen (verifiziert, nicht geraten)
 
@@ -34,6 +34,44 @@ kein separates JDK 21 nötig.
 2. [Fabric API](https://modrinth.com/mod/fabric-api) (1.21.11) in den ``mods``-Ordner legen.
 3. ``nebula-client-1.0.0.jar`` ebenfalls in den ``mods``-Ordner legen.
 
+## Oberfläche und Bedienablauf
+
+**Öffnen:** Rechte Umschalttaste, der **Nebula**-Button im Haupt-/Pausenmenü,
+``/nebula ui`` oder ``.ui``. Die Öffnen-Taste lässt sich unter Minecraft →
+Optionen → Steuerung → Tastenbelegung → Misc ändern.
+
+1. **Finden:** Kategorie oder „Nur aktive“ wählen; über die Suche nach Name,
+   Beschreibung oder Kategorie filtern. ``Strg+F`` fokussiert die Suche.
+2. **Auswählen:** Modulkarte öffnen. Bei genügend Platz erscheinen Übersicht
+   und Einstellungen nebeneinander; sonst öffnet sich die Detailansicht separat.
+3. **Anpassen:** Schalter ändern Booleans, Modus-Buttons wechseln durch die
+   verfügbaren Werte. Zahlen mit ``Enter`` oder **OK** übernehmen. Dezimalkommas
+   sind erlaubt; Werte werden auf die gültigen Grenzen begrenzt. Ungültige
+   Eingaben bleiben zur Korrektur stehen, auch beim Versuch zu navigieren.
+4. **Belegen:** „Taste“ anklicken, dann eine Tastatur- oder Maustaste drücken.
+   ``Entf``/``Backspace`` löst die Belegung, ``Esc`` bricht die Erfassung ab.
+   Bereits von anderen Nebula-Modulen oder dem Menü belegte Tasten werden erkannt.
+5. **Zurück:** ``Esc`` führt aus der schmalen Detailansicht zunächst zur Liste,
+   danach zum vorherigen Menü bzw. Spiel. „Zurück“ schließt direkt. Gültige
+   Änderungen werden automatisch gespeichert; Speicherfehler erscheinen im Menü.
+
+**Lesbarkeit:** Standardmäßig **175 %** zusätzliche Vergrößerung. **− / +**
+im Kopfbereich skalieren die gesamte UI in 25-Prozent-Schritten (100–250 %).
+Der effektive Maßstab passt sich der Fenstergröße an, damit die Bedienelemente
+auch in kleinen Fenstern erreichbar bleiben. Minecraft selbst behält seine GUI-Skalierung.
+
+**Bewegung:** Schwebende Voxel-Blöcke, ein sanfter Menü-Eintritt, Übergänge beim
+Filtern/Blättern, Hover-Farben, Klick-Feedback und gleitende Schalterschieber.
+**FX** schaltet alle Bewegungen ab. Maßstab und FX-Einstellung bleiben nach
+einem Neustart erhalten. Animationen sind zeitbasiert und an keine feste Bildrate gebunden.
+
+Mausrad und Seitenpfeile blättern durch Module bzw. Einstellungen. **Standards**
+setzt nach Rückfrage die Einstellungen des ausgewählten Moduls zurück;
+Aktivierung und Tastenbelegung bleiben erhalten. Die Oberfläche unterstützt
+Tab-/Tastaturbedienung und deutsche/englische Beschriftungen entsprechend der Spielsprache.
+
+Weitere Zustände und Prüfschritte: [UI-/UX-Flow](docs/UI.md).
+
 ## Commands
 
 ### Slash-Commands (``/nebula``)
@@ -41,6 +79,7 @@ kein separates JDK 21 nötig.
 | Command                                | Wirkung                                      |
 |----------------------------------------|----------------------------------------------|
 | ``/nebula`` / ``/nebula list``         | Modul-Liste (nach Kategorien, aktive grün)   |
+| ``/nebula ui`` / ``.ui``              | Grafischen Modul-Browser öffnen              |
 | ``/nebula toggle <modul>``             | Modul ein-/ausschalten                       |
 | ``/nebula info <modul>``               | Settings eines Moduls anzeigen               |
 | ``/nebula set <modul> <setting> <wert>`` | Setting ändern (wird sofort gespeichert)   |
@@ -87,8 +126,12 @@ Kategorie „Misc" (Standard: ungebunden).
 
 Gespeichert wird als JSON (Gson) unter ``config/nebula/config.json`` —
 automatisch bei ``/nebula save``, ``.set``, Disconnect und Client-Beenden.
-Toggle-States und alle Settings werden persisted; beim Start wird die Config
-geladen (Settings zuerst, dann Toggle-State).
+Toggle-States, alle Settings, Modul-Tastenbelegungen, UI-Maßstab und FX werden
+gespeichert; beim Start wird die Config geladen (Settings zuerst, dann Toggle-State).
+Die UI speichert jede übernommene Änderung. Dateien werden zunächst temporär
+geschrieben und anschließend ersetzt. Ältere Configs ohne UI- oder Keybind-Felder
+bleiben lesbar. Tastenbelegungen aus UI/Commands werden zusätzlich mit den
+Minecraft-Optionen synchronisiert.
 
 ## Architektur
 
@@ -109,6 +152,8 @@ src/main/java/
 │   │   └── ...                    # ModuleManager (Registrierung, Prefix-Suche, Keybinds)
 │   ├── command/                   # ClientCommandManager (/nebula + Chat-Präfix),
 │   │                              # ChatOutput (gebuendelte Antworten)
+│   ├── ui/                        # Nativer Modul-Browser, Menüzugänge, skalierte Widgets,
+│   │                              # Voxel-Hintergrund und zeitbasierte Animationen
 │   ├── util/                      # Timer, McUtils, RotationManager (FULL/HEAD/SMOOTH),
 │   │                              # RenderHelper (ESP-Linien)
 │   └── mixin/                     # 9 Mixins (siehe unten)

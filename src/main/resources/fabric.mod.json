@@ -3,7 +3,7 @@
   "id": "nebula",
   "version": "${version}",
   "name": "Nebula Client",
-  "description": "Kern-Logik eines Minecraft-Cheat-Clients (1.21.11, Fabric). Interaktion ausschliesslich ueber Commands und Chat-Ausgabe, keine eigene UI.",
+  "description": "Minecraft-Client (1.21.11, Fabric) mit nativem Modul-Browser, Settings, Tastenbelegung und Chat-Commands. Oeffnen mit Right Shift.",
   "authors": [
     "louduevel"
   ],

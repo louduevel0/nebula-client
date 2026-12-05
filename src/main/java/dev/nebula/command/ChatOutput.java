@@ -111,6 +111,7 @@ public final class ChatOutput {
             lines.add(line);
         }
         lines.add(info("Use /nebula help for commands"));
+        lines.add(info("Open module browser: /nebula ui or Right Shift"));
         return lines;
     }
 
@@ -132,6 +133,7 @@ public final class ChatOutput {
     public static List<Text> helpLines() {
         List<Text> lines = new ArrayList<>();
         lines.add(Text.literal("Nebula Commands:").formatted(Formatting.GOLD));
+        lines.add(info("  /nebula ui | .ui       - Modul-Browser oeffnen (auch Right Shift)"));
         lines.add(info("  /nebula | .            - Module list"));
         lines.add(info("  /nebula toggle <mod> | .toggle <mod>"));
         lines.add(info("  /nebula set <mod> <setting> <value> | .set <mod> <setting> <value>"));

@@ -22,6 +22,7 @@ import dev.nebula.module.render.EntityHighlight;
 import dev.nebula.module.render.FullBright;
 import dev.nebula.module.render.NoFog;
 import dev.nebula.module.render.NoWeather;
+import dev.nebula.ui.NebulaUi;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -35,9 +36,7 @@ import org.slf4j.LoggerFactory;
  * Einstiegspunkt des Nebula-Clients (nur Client-Umgebung).
  *
  * <p>Verdrahtet alle Kern-Systeme: Event-Bus, Module, Settings, Config,
- * Commands und Keybinds. Interaction erfolgt ausschliesslich ueber Commands
- * ({@code /nebula} bzw. Chat mit {@code .}-Praefix) und Chat-Ausgabe - es gibt
- * bewusst keine eigene UI (kein Screen, kein HUD, kein Overlay).</p>
+ * Commands, Keybinds und den nativen Modul-Browser.</p>
  */
 public class NebulaClient implements ClientModInitializer {
     public static final String MOD_ID = "nebula";
@@ -51,6 +50,7 @@ public class NebulaClient implements ClientModInitializer {
 
         registerModules(core.moduleManager());
         core.moduleManager().registerKeyBinds();
+        NebulaUi.register();
         // ModuleManager lauscht auf TickEvent.Client fuer Keybind-Toggles.
         core.eventBus().register(core.moduleManager());
 
@@ -77,7 +77,7 @@ public class NebulaClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client ->
                 core.configManager().save(core.moduleManager()));
 
-        LOGGER.info("{} bereit: {} Module, /nebula bzw. Chat-Kommandos mit .-Praefix",
+        LOGGER.info("{} bereit: {} Module, Right Shift / Menue / /nebula ui",
                 DISPLAY_NAME, core.moduleManager().getModules().size());
     }
 
