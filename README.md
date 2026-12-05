@@ -81,6 +81,7 @@ Kategorie „Misc" (Standard: ungebunden).
 | Misc      | **AutoRespawn** | Delay |
 | Misc      | **AntiBlind** | RemoveEffect, CancelDamageTilt |
 | Misc      | **Freecam** | Speed, RestoreState |
+| Misc      | **PearlEscape** | Radius, OnlyWhenEnclosed, ResetFall, Speed |
 
 ## Config
 
@@ -164,6 +165,14 @@ Produktion (intermediary-Runtime) nicht mehr angeschlossen worden.
   Anti-Speed-Servern mögliches Rubber-Banding.
 - **FastPlace:** setzt ``itemUseCooldown`` (in 1.21.11 ein Feld von
   ``MinecraftClient``, nicht von ``ClientPlayerEntity``) pro Tick zurück.
+- **PearlEscape:** Nach dem Perlen-Wurf wird auf das Verschwinden der
+  Perle gewartet (bis 10 s, plus 300 ms für Teleport-Pakete), dann bei
+  fehlendem Himmelueberblick (Dach aus festen Blöcken über < 4 freien
+  Blöcken) die nächste behbare Position mit Himmelueberblick im Radius
+  gesucht und dorthin "ngeflogen" (temporaere Flug-Abilities, velocity-
+  basiert — wie Flight). Auf Servern mit strenger Movement-/Anti-Fly-
+  Pruefung moegliches Rubber-Banding; der Finale-Snap liegt unter 1.2
+  Blöcken und ist bewegungstolerant.
 
 ## Prüfbefehle
 
