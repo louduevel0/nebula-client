@@ -80,9 +80,14 @@ public class ModuleManager {
         MinecraftClient client = event.client;
         for (Module module : modules) {
             KeyBinding keyBinding = module.getKeyBinding();
-            if (keyBinding != null && keyBinding.wasPressed()) {
-                module.toggle();
-                ChatOutput.sendLine(client, ChatOutput.moduleToggledText(module));
+            if (keyBinding != null) {
+                while (keyBinding.wasPressed()) {
+                    // Drain queued presses in menus, never toggle while editing UI/chat.
+                    if (client.currentScreen == null && client.player != null) {
+                        module.toggle();
+                        ChatOutput.sendLine(client, ChatOutput.moduleToggledText(module));
+                    }
+                }
             }
         }
     }

@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * Basis eines Moduls: Name, Beschreibung, Kategorie, Toggle-State und Settings.
  *
- * <p>Module werden ausschliesslich per Command (oder Keybind) ein- und
+ * <p>Module werden per UI, Command oder Keybind ein- und
  * ausgeschaltet. beim Aktivieren registriert sich das Modul selbst auf dem
  * Event-Bus, beim Deaktivieren wieder ab.</p>
  */

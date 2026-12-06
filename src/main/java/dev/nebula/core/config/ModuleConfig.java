@@ -8,5 +8,6 @@ import java.util.Map;
  */
 public class ModuleConfig {
     public boolean enabled;
+    public String keyBind;
     public Map<String, String> settings = new LinkedHashMap<>();
 }

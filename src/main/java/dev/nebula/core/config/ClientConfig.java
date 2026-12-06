@@ -10,5 +10,9 @@ import java.util.Map;
  * {@code Setting.setValueFromString} typgewahrt geparst.</p>
  */
 public class ClientConfig {
+    public double uiScale = 1.75;
+    public double clickGuiScale = 1.25;
+    public boolean uiAnimations = true;
+    public Map<String, UiWindowConfig> uiWindows = new LinkedHashMap<>();
     public Map<String, ModuleConfig> modules = new LinkedHashMap<>();
 }
