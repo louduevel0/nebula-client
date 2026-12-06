@@ -10,6 +10,7 @@ import dev.nebula.module.combat.Velocity;
 import dev.nebula.module.misc.AntiBlind;
 import dev.nebula.module.misc.AutoRespawn;
 import dev.nebula.module.misc.Freecam;
+import dev.nebula.module.misc.PearlEscape;
 import dev.nebula.module.movement.Flight;
 import dev.nebula.module.movement.NoFall;
 import dev.nebula.module.movement.Sprint;
@@ -103,5 +104,6 @@ public class NebulaClient implements ClientModInitializer {
         moduleManager.register(new AutoRespawn());
         moduleManager.register(new AntiBlind());
         moduleManager.register(new Freecam());
+        moduleManager.register(new PearlEscape());
     }
 }
