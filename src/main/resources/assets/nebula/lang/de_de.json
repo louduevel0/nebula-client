@@ -51,9 +51,16 @@
   "key.nebula.module.freecam": "Freecam",
   "key.nebula.module.pearlescape": "PearlEscape",
   "ui.nebula.unbound": "—",
-  "ui.nebula.motion_hint": "Animationen ein-/ausschalten · Deaktiviert auch schwebende Blöcke und Übergänge",
+  "ui.nebula.motion_hint": "Weiche Hover- und Schalteranimationen ein-/ausschalten",
   "ui.nebula.zoom_in": "Gesamte Oberfläche vergrößern · Wird an die Fenstergröße angepasst",
   "ui.nebula.zoom_out": "Gesamte Oberfläche verkleinern",
   "ui.nebula.cancel": "Abbrechen",
-  "ui.nebula.confirm_reset": "Zurücksetzen"
+  "ui.nebula.confirm_reset": "Zurücksetzen",
+  "key.nebula.open_alternate": "Nebula öffnen (Alternative)",
+  "ui.nebula.layout": "Layout",
+  "ui.nebula.layout_hint": "Fenster anordnen und alle Kategorien aufklappen",
+  "ui.nebula.window_hint": "Titel ziehen: verschieben · Rechtsklick oder −: einklappen",
+  "ui.nebula.module_settings": "%s: Einstellungen öffnen",
+  "ui.nebula.click_hint": "Linksklick: An/Aus · Rechtsklick / >: Einstellungen · Titel ziehen · RShift / RStrg: schließen",
+  "ui.nebula.row_hint": "Linksklick: umschalten · Rechtsklick: Einstellungen"
 }

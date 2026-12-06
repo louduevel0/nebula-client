@@ -1,99 +1,101 @@
-# Nebula UI / UX
+# Nebula ClickGUI / UX
 
-Die Oberfläche arbeitet direkt mit `ModuleManager` und den registrierten Settings.
-Neue Module erscheinen automatisch in Kategorien und Suche. Es gibt keine zweite
-Modul-Liste oder getrennte UI-Werte.
+Die Übersicht verwendet frei verschiebbare Kategorie-Fenster mit kurzen
+Modulzeilen, angelehnt an das [Fensterprinzip der Wurst ClickGUI](https://wurst.wiki/clickgui).
+Gestaltung und Implementierung stammen aus diesem Projekt; es werden keine
+Wurst-Assets oder Wurst-Quelltexte übernommen.
 
 ## Ablauf
 
 ```mermaid
 flowchart LR
-    A[Right Shift / Nebula im Menü / nebula ui] --> B[Module durchsuchen]
-    B --> C[Kategorie / Suche / Nur aktive]
-    C --> D[Modul auswählen]
-    D --> E[Ein- oder ausschalten]
-    D --> F[Einstellungen ändern]
-    D --> G[Taste oder Maustaste belegen]
-    F --> H{Wert gültig?}
-    H -->|Ja| I[Übernehmen und speichern]
-    H -->|Nein| J[Fehler zeigen, Eingabe behalten]
-    J --> F
-    E --> I
-    G --> I
-    I --> D
-    D --> K[Esc zur Übersicht / Zurück zum Spiel]
+    A[In einer Welt oder auf einem Server] --> B[Rechts-Shift / Rechts-Strg]
+    B --> C[Kategorie-Fenster über dem Spiel]
+    C --> D[Linksklick: Modul umschalten]
+    C --> E[Rechtsklick oder Pfeil: Einstellungen]
+    E --> F[Wert ändern / Taste belegen / Standards]
+    F --> G[Automatisch speichern]
+    G --> E
+    E -->|Esc| C
+    C -->|Esc oder Menütaste| A
 ```
 
-## Ansichten und Zustände
+Zusätzliche Einstiege: Nebula-Button im Haupt-/Pausenmenü sowie `/nebula ui`
+und `.ui`. Die beiden Keybindings sind unabhängig in Minecraft konfigurierbar.
+Tastenzustand und gepufferte Keybind-Ereignisse werden gemeinsam geprüft.
+Eine Flankenerkennung verhindert sofortiges Wiederöffnen beim Schließen.
+Die Eingabe funktioniert über denselben Client-Pfad in Einzelspieler und
+Mehrspieler; sie sendet keine Server-Kommandos und benötigt keine Serverrechte.
 
-| Zustand | Verhalten |
+## Übersicht
+
+| Aktion | Ergebnis |
 |---|---|
-| Breites Fenster, niedrigerer Zoom | Kategorien, Liste und Inspektor nebeneinander |
-| Hoher Zoom / schmales Fenster | Kategorien und Liste; Modul öffnet separaten Inspektor |
-| Keine Treffer | Leere Liste mit Aktion „Filter zurücksetzen“ |
-| Aktive Filter | Suche wirkt innerhalb der gewählten Kategorie bzw. aktiver Module |
-| Zahlenentwurf | Erst mit Enter, OK oder gültiger Navigation übernehmen |
-| Ungültige Zahl, NaN oder Infinity | Fehlermeldung; vorheriger Wert bleibt gültig; Navigation wartet auf Korrektur |
-| Zahl außerhalb der Grenzen | Vorhandenes Setting begrenzt den Wert; kanonischer Wert wird angezeigt |
-| Taste wird erfasst | Nächste Taste/Maustaste wird zugewiesen; Esc bricht ab; Entf/Backspace löst |
-| Nebula-Tastenkonflikt | Konflikt nennen und weitere Eingabe erlauben |
-| Standards | Bestätigungsdialog; Abbrechen verändert keine Settings |
-| Speicherfehler | Sichtbare Meldung; beim Schließen bleibt das Menü offen, bis ein erneuter Schreibversuch gelingt |
+| Linksklick auf Modulzeile | Modul direkt ein-/ausschalten; aktive Zeilen farbig |
+| Rechtsklick / `>` | Fokussierte Einstellungsansicht genau dieses Moduls |
+| Titel ziehen | Kategorie verschieben und nach vorne holen |
+| Rechtsklick auf Titel / − / + | Kategorie ein-/ausklappen |
+| Mausrad über Kategorie | Nur dieses Fenster scrollen |
+| Suche / Strg+F | Nach Namen, Beschreibung oder Kategorie filtern |
+| Nur aktive | Inaktive Module in allen Fenstern ausblenden |
+| Layout | Alle Fenster wieder im Raster anordnen und aufklappen |
+| Esc / Menütaste | Zur vorherigen Ansicht bzw. direkt zurück ins Spiel |
 
-## Lesbarkeit und Bewegung
+Fensterpositionen und eingeklappte Kategorien werden im JSON gespeichert.
+Bei kleinen Fenstern werden die Kategorien auf mehrere Zeilen verteilt und
+bei Bedarf mit einem eigenen Scrollbereich versehen. Überlappende Fenster
+werden nach ihrer Reihenfolge gezeichnet; das vorderste Fenster erhält den Klick.
+Die Welt bleibt sichtbar und läuft weiter. Auch die Einstellungsansicht pausiert
+keine Einzelspielerwelt. Chats, Inventare und andere Screens werden nicht durch
+einen im Hintergrund abgefragten Shortcut verdrängt.
 
-Der zusätzliche UI-Zoom startet bei 175 %. Die Bedienung verwendet dieselbe
-Koordinatentransformation wie die Darstellung, einschließlich Klick, Drag,
-Textauswahl, Mausrad und vergrößerten Tooltips. Auf kleinen Fenstern begrenzt
-die UI den Maßstab auf eine nutzbare Zeichenfläche von mindestens 320 × 240
-Minecraft-GUI-Pixeln. Der tatsächliche Prozentwert steht im Kopfbereich.
+## Einstellungen
 
-Die Plus-/Minus-Tasten ändern den Maßstab, FX aktiviert bzw. deaktiviert
-Hintergrundbewegung, Eintritt, Inhaltsübergänge, Hover- und Schalteranimationen.
-Zeitbasierte Interpolation hält das Verhalten auch bei schwankender Bildrate
-konsistent. Die Inhalte bleiben bei ausgeschalteten Animationen sofort sichtbar.
+Booleans bleiben Schalter, Enum-/Moduswerte Auswahl-Buttons und Zahlen
+Textfelder mit Enter/OK. Dezimalkommas sind erlaubt, Grenzwerte werden
+begrenzt; ungültige Zahlen einschließlich NaN/Infinity bleiben zur Korrektur
+stehen und blockieren Navigation. Die Rücksetzen-Abfrage betrifft nur Settings,
+nicht Aktivierung oder Tastenbelegung.
+
+Die Tasten-Erfassung unterstützt Tastatur und Maus. Esc bricht ab,
+Entf/Backspace löst die Belegung. Konflikte mit beiden Menütasten sowie anderen
+Nebula-Modulen werden angezeigt. Übernommene Werte werden sofort gespeichert;
+bei einem Schreibfehler bleibt eine sichtbare Rückmeldung stehen.
+
+Die Übersicht und die Einstellungsansicht starten bei 125 % zusätzlichem Zoom.
+Plus/Minus ändern den gemeinsamen Maßstab. Die alte `uiScale`-Eigenschaft
+bleibt für bestehende Configs lesbar; die neue Oberfläche nutzt
+`clickGuiScale`. `uiWindows` speichert pro Kategorie `x`, `y` und `collapsed`.
+FX schaltet dezente Hover-/Schalteranimationen um; dekorative bewegte Blöcke
+stehen der Spielsicht nicht mehr im Weg. Tastaturfokus und skalierte Tooltips
+bleiben verfügbar.
 
 ## Technische Einbindung
 
-- `NebulaUi`: Fabric-Keybinding, Menü-Buttons und Tastatur-Einstieg in Titel-/Pausenmenü.
-- `NebulaScreen`: Filter, responsive Anordnung, Editorentwürfe, Seitenwechsel, Speichern und Rücknavigation.
-- `NebulaButton` / `NebulaTextField`: native fokussierbare Widgets mit eigenem Erscheinungsbild und skalierten Tooltips.
-- `UiMotion`: zeitbasierte Interpolation, Farbverläufe und Berücksichtigung der FX-Einstellung.
-- `ConfigManager`: bestehendes JSON, ergänzt um `uiScale`, `uiAnimations` und `modules.*.keyBind`.
+- `NebulaUi`: beide Öffnen-Tasten, Flankenerkennung, Menü-Einstiege und Commands.
+- `NebulaClickScreen`: Kategorie-Fenster, Dragging, Z-Reihenfolge, Suche und Scrollbereiche.
+- `NebulaScreen`: fokussierter Modul-Inspektor mit bestehenden validierten Editoren.
+- `NebulaButton`, `NebulaTextField`, `NebulaTooltips`: native fokussierbare Widgets und skalierte Hilfetexte.
+- `ConfigManager`, `UiWindowConfig`: abwärtskompatibles JSON für Module und Fensterzustand.
 
-Das Menü pausiert eine lokale Einzelspielerwelt wie ein normaler Minecraft-Screen.
-In Mehrspielerwelten läuft der Server weiter. Modul-Keybinds werden in geöffneten
-Screens/Chat konsumiert, ohne Module beim Tippen umzuschalten.
-
-## Prüfen
+## Prüfungen
 
 ```bash
 ./gradlew build
 ./gradlew runClient
 ```
 
-1. Aus Hauptmenü, Pausenmenü, per Right Shift und per `/nebula ui` bzw. `.ui` öffnen.
-2. Kategorien, Suche, leere Treffer, Filter-Reset, aktive Module und Mausrad prüfen.
-3. Boolean, Enum und Zahl ändern. Dezimalkomma, Bereichsbegrenzung und ungültige
-   Eingaben ausprobieren; anschließend Config und Neustart kontrollieren.
-4. Tastatur und Maus binden, Konflikt provozieren, Esc abbrechen, Entf lösen.
-5. Reset bestätigen/abbrechen; Aktivierung und Tastenbelegung müssen erhalten bleiben.
-6. Zoom ändern, Fenster verkleinern, numerische Texteingabe und Mausauswahl prüfen.
-7. FX ausschalten; Bewegungen müssen sofort stoppen und nach Neustart ausgeschaltet bleiben.
-8. Mit Tab und Enter bedienen; Esc muss ohne Verlust gültiger Werte zurückführen.
+Im gestarteten Client mit einer lokalen Testwelt wurden Öffnen/Schließen per
+Rechts-Shift und Rechts-Strg, `/nebula ui`, `.ui`, Verhalten bei offenem Chat,
+Rechtsklick zum Inspektor, Rücknavigation, Verschieben und Ein-/Ausklappen
+geprüft. Verschobene Positionen wurden zusätzlich direkt im JSON kontrolliert.
+Der Build einschließlich Remap-Jar ist erfolgreich. Im abschließenden Build
+wurden alle fünf Kategorien nebeneinander und drei FullBright-Settings
+gleichzeitig dargestellt; Zahlenänderung, Modul-Toggle und wiederhergestellte
+Fensterzustände wurden zusätzlich im JSON geprüft. Die Screenshots stammen
+aus der laufenden Testwelt.
 
-Es werden keine neuen externen GUI-Bibliotheken oder Bilddateien benötigt.
-
-## Verifizierter Stand (05.12.2026)
-
-`./gradlew build` erfolgreich. Im gestarteten Fabric-Client wurden Suche und
-leere Treffer, Kategorien, numerische und boolesche Settings, Moduswechsel,
-Dezimalkomma, Bereichsbegrenzung, NaN-Abweisung, Tastatur-/Mausbelegung,
-Konflikterkennung, Entbinden, Reset mit Bestätigung/Abbruch und Neustart geprüft.
-Die gespeicherten Werte wurden zusätzlich direkt im JSON kontrolliert.
-
-Vergrößerung und Klickflächen wurden bei 1500 × 920 sowie 640 × 480 Pixeln
-geprüft. Zwei zeitversetzte Aufnahmen mit ausgeschaltetem FX waren pixelgleich;
-mit eingeschaltetem FX unterschieden sich die Aufnahmen. Screenshots und ein
-12-Sekunden-Clip wurden aus dem tatsächlich gestarteten Client aufgenommen.
-Ein Live-Mehrspielertest der neuen Oberfläche wurde nicht durchgeführt.
+Ein zusätzlicher zweiter Entwicklungsclient hat die lokale LAN-Welt erreicht,
+konnte sich jedoch wegen „Ungültige Sitzung“ nicht anmelden. Der authentifizierte
+Mehrspieler-Test bleibt daher unbestätigt; es wurden keine Login-Daten angefragt
+oder Authentifizierungsregeln verändert.

@@ -25,10 +25,28 @@ public class ConfigManager {
 
     private final Path configFile;
     private double uiScale = 1.75;
+    private double clickGuiScale = 1.25;
+    private final java.util.Map<String, UiWindowConfig> uiWindows = new LinkedHashMap<>();
     private boolean uiAnimations = true;
 
     public double getUiScale() {
         return uiScale;
+    }
+
+    public double getClickGuiScale() {
+        return clickGuiScale;
+    }
+
+    public void setClickGuiScale(double value) {
+        clickGuiScale = Double.isFinite(value) ? Math.clamp(value, 1, 2.5) : 1.25;
+    }
+
+    public UiWindowConfig windowState(String category) {
+        return uiWindows.computeIfAbsent(category, key -> new UiWindowConfig());
+    }
+
+    public void resetWindowLayout() {
+        uiWindows.clear();
     }
 
     public void setUiScale(double value) {
@@ -69,6 +87,12 @@ public class ConfigManager {
                 return;
             }
             setUiScale(config.uiScale);
+            setClickGuiScale(config.clickGuiScale);
+            if (config.uiWindows != null) {
+                config.uiWindows.forEach((key, value) -> {
+                    if (value != null) uiWindows.put(key, value);
+                });
+            }
             uiAnimations = config.uiAnimations;
             int applied = 0;
             for (var entry : config.modules.entrySet()) {
@@ -112,6 +136,8 @@ public class ConfigManager {
         try {
             ClientConfig config = new ClientConfig();
             config.uiScale = uiScale;
+            config.clickGuiScale = clickGuiScale;
+            config.uiWindows.putAll(uiWindows);
             config.uiAnimations = uiAnimations;
             for (Module module : moduleManager.getModules()) {
                 ModuleConfig moduleConfig = new ModuleConfig();

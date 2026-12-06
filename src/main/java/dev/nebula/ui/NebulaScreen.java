@@ -34,6 +34,7 @@ import static dev.nebula.ui.NebulaButton.*;
 public final class NebulaScreen extends Screen {
     private final Screen parent;
     private final NebulaCore core;
+    private final boolean inspector;
     private final Map<Setting<?>, String> drafts = new LinkedHashMap<>();
     private final List<SettingRow> settingRows = new ArrayList<>();
     private final List<NumberEditor> editors = new ArrayList<>();
@@ -63,9 +64,15 @@ public final class NebulaScreen extends Screen {
     private boolean error;
 
     public NebulaScreen(Screen parent, NebulaCore core) {
+        this(parent, core, null);
+    }
+
+    public NebulaScreen(Screen parent, NebulaCore core, Module module) {
         super(Text.literal("Nebula"));
         this.parent = parent;
         this.core = core;
+        inspector = module != null;
+        selected = module;
     }
 
     static Text t(String key, Object... args) {
@@ -76,7 +83,7 @@ public final class NebulaScreen extends Screen {
     protected void init() {
         // Enlarge the complete UI independently of Minecraft's GUI option.
         // Keep a minimum usable canvas on small windows or large vanilla GUI scales.
-        uiScale = (float) Math.max(1, Math.min(core.configManager().getUiScale(),
+        uiScale = (float) Math.max(1, Math.min(inspector ? core.configManager().getClickGuiScale() : core.configManager().getUiScale(),
                 Math.min(width / 320.0, height / 240.0)));
         canvasWidth = (int) (width / uiScale);
         canvasHeight = (int) (height / uiScale);
@@ -94,6 +101,19 @@ public final class NebulaScreen extends Screen {
         listWidth = wide ? Math.max(190, contentWidth * 46 / 100) : contentWidth;
         detailX = wide ? listX + listWidth + 10 : listX;
         detailWidth = wide ? contentWidth - listWidth - 10 : contentWidth;
+        if (inspector) {
+            w = Math.min(420, canvasWidth - 12);
+            h = Math.min(520, canvasHeight - 12);
+            x = (canvasWidth - w) / 2;
+            y = (canvasHeight - h) / 2;
+            bodyTop = y + 52;
+            bodyBottom = y + h - 32;
+            detailX = x + 10;
+            detailWidth = w - 20;
+            listX = detailX;
+            wide = true;
+            compact = h < 440;
+        }
         if (search == null) {
             search = new NebulaTextField(textRenderer, 0, 0, 100, 16, t("search"));
             search.setMaxLength(80);
@@ -154,6 +174,10 @@ public final class NebulaScreen extends Screen {
                 () -> changeScale(.25));
         zoomIn.active = uiScale + .01 < Math.min(2.5, Math.min(width / 320.0, height / 240.0));
         zoomIn.setTooltip(Tooltip.of(t("zoom_in")));
+        if (inspector) {
+            buildDetail();
+            return;
+        }
         int navTop = bodyTop + (compact ? 0 : 20);
         int navHeight = Math.min(28, (bodyBottom - navTop - 24) / 7);
         nav(x + 8, navTop, navHeight, () -> t("all"), () -> category == null && !activeOnly,
@@ -334,7 +358,10 @@ public final class NebulaScreen extends Screen {
 
     private void changeScale(double amount) {
         if (!commitDrafts()) return;
-        core.configManager().setUiScale(Math.round((uiScale + amount) * 4) / 4.0);
+        if (inspector) {
+            core.configManager().setClickGuiScale(Math.round((uiScale + amount) * 4) / 4.0);
+            core.configManager().resetWindowLayout();
+        } else core.configManager().setUiScale(Math.round((uiScale + amount) * 4) / 4.0);
         save();
         init(width, height);
     }
@@ -496,7 +523,8 @@ public final class NebulaScreen extends Screen {
             } else close();
             return true;
         }
-        if (!(getFocused() instanceof TextFieldWidget) && NebulaUi.openKey().matchesKey(input)) {
+        if (!(getFocused() instanceof TextFieldWidget) && NebulaUi.matchesOpenKey(input)) {
+            NebulaUi.consumeShortcut();
             close();
             return true;
         }
@@ -534,7 +562,7 @@ public final class NebulaScreen extends Screen {
     private void bind(InputUtil.Key key) {
         String translation = key.getTranslationKey();
         if (!key.equals(InputUtil.UNKNOWN_KEY)) {
-            if (NebulaUi.openKey().getBoundKeyTranslationKey().equals(translation)) {
+            if (NebulaUi.isOpenKey(key)) {
                 message(t("bind_conflict", "Nebula"), true);
                 return;
             }
@@ -571,8 +599,14 @@ public final class NebulaScreen extends Screen {
     }
 
     @Override
+    public boolean shouldPause() {
+        return false;
+    }
+
+    @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        context.fillGradient(0, 0, width, height, 0xF0080D18, 0xF0182034);
+        context.fillGradient(0, 0, width, height, client.world == null ? 0xF0080D18 : 0x65080D18,
+                client.world == null ? 0xF0182034 : 0x65182034);
     }
 
     @Override
@@ -581,7 +615,7 @@ public final class NebulaScreen extends Screen {
         context.getMatrices().scale(uiScale, uiScale);
         context.getMatrices().translate(0, (1 - UiMotion.progress(openedAt, 260)) * 14);
         context.fill(x, y, x + w, y + h, 0xFF101725);
-        renderBlocks(context);
+        if (!inspector) renderBlocks(context);
         context.drawStrokedRectangle(x, y, w, h, BORDER);
         context.fill(x + 1, y + 1, x + w - 1, y + 43, 0xFF172134);
         context.fill(x + 12, y + 12, x + 36, y + 34, 0xFF254443);
@@ -594,9 +628,9 @@ public final class NebulaScreen extends Screen {
             text(context, t("active_count", active, core.moduleManager().getModules().size()).getString(),
                     x + 184, y + 20, ACCENT);
         }
-        context.fill(x + navWidth + 3, bodyTop - 2, x + navWidth + 4, bodyBottom, BORDER);
-        if (!compact) text(context, t("library").getString(), x + 12, bodyTop + 3, MUTED);
-        if (wide || !detailOpen || selected == null) {
+        if (!inspector) context.fill(x + navWidth + 3, bodyTop - 2, x + navWidth + 4, bodyBottom, BORDER);
+        if (!compact && !inspector) text(context, t("library").getString(), x + 12, bodyTop + 3, MUTED);
+        if (!inspector && (wide || !detailOpen || selected == null)) {
             context.fill(listX + 2, bodyTop + 4, listX + listWidth - 2, bodyTop + 30, 0xFF1A2539);
             context.drawStrokedRectangle(listX + 2, bodyTop + 4, listWidth - 4, 26,
                     search.isFocused() ? ACCENT : BORDER);
